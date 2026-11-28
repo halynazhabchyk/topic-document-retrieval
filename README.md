@@ -16,34 +16,41 @@
 ## 1. Вимоги
 
 - Python 3.11 або новіший (перевірено на 3.11.9, Windows 10).
-- Близько 1 ГБ вільного місця на диску і 2 ГБ оперативної пам'яті.
-- Docker — лише для запуску з векторною базою Qdrant (необов'язково).
+- Docker — лише для запуску з векторною базою Qdrant.
 
 ## 2. Встановлення
 
 ```bash
 cd topic-relevance
 python -m venv .venv
-.venv\Scripts\activate                 # Linux / macOS: 
+.venv\Scripts\activate          # Windows
+source .venv/bin/activate       # Linux / macOS
+pip install -e ".[dev]"
+```
 
 ## 3. Підготовка даних
 
-Оригінальні набори завантажуються вручну і кладуться в data/raw/:
+Оригінальні набори даних не входять до репозиторію, їх потрібно завантажити вручну в папку `data/raw/`.
 
-| Набір | Звідки завантажити | Куди покласти |
-|---|---|---|
-| BBC News | http://mlg.ucd.ie/files/datasets/bbc-fulltext.zip (розпакувати) | data/raw/bbc/ |
-| 20 Newsgroups | http://qwone.com/~jason/20Newsgroups/20news-bydate.tar.gz (розпакувати) | data/raw/20news/ |
-| AG News | train.csv, test.csv, classes.txt з https://github.com/mhjabreel/CharCnn_Keras/tree/master/data/ag_news_csv | data/raw/ag_news/ |
+**BBC News.** Завантажте архів [bbc-fulltext.zip](http://mlg.ucd.ie/files/datasets/bbc-fulltext.zip)
+і розпакуйте його в папку `data/raw/bbc/`.
 
-Далі — підготовка корпусу і побудова індексів:
+**20 Newsgroups.** Завантажте архів
+[20news-bydate.tar.gz](http://qwone.com/~jason/20Newsgroups/20news-bydate.tar.gz) і розпакуйте його в
+папку `data/raw/20news/`.
+
+**AG News.** Завантажте файли `train.csv`, `test.csv` і `classes.txt` з
+[репозиторію автора](https://github.com/mhjabreel/CharCnn_Keras/tree/master/data/ag_news_csv) і покладіть
+їх у папку `data/raw/ag_news/`.
+
+Підготовка корпусу і побудова індексів:
 
 ```bash
-python scripts/prepare_dataset.py      # очищення, вилучення дублікатів → data/datasets/
-python scripts/build_index.py          # індекси TF-IDF і калібрування Платта → data/indexes/, results/calibration/
+python scripts/prepare_dataset.py    # очищення та вилучення дублікатів → data/datasets/
+python scripts/build_index.py        # індекси TF-IDF і калібрування Платта → data/indexes/
 ```
 
-Обидва скрипти можна запустити для одного набору: --dataset bbc.
+Щоб обробити лише один набір, додайте `--dataset bbc` (або `20news`, `ag_news`).
 
 ## 4. Запуск
 
@@ -53,10 +60,14 @@ python scripts/build_index.py          # індекси TF-IDF і калібру
 streamlit run src/topic_relevance/ui/app.py
 ```
 
-Сторінка відкриється за адресою http://localhost:8501. Введіть тематику (наприклад, oscar nominations),
-оберіть кількість результатів і натисніть Search. Клацніть рядок таблиці, щоб побачити текст документа і
-терми, що вплинули на оцінку. Перемикач My collection дозволяє завантажити власні файли (.txt, .zip або
-.csv зі стовпцем text).
+Сторінка відкривається за адресою http://localhost:8501.
+
+1. Введіть тематику англійською, наприклад `oscar nominations`.
+2. Оберіть кількість результатів і натисніть **Search**.
+3. Клацніть рядок таблиці, щоб побачити текст документа і терми, що вплинули на оцінку.
+
+Перемикач **My collection** дозволяє шукати у власних файлах: `.txt`, архів `.zip` або таблиця `.csv` зі
+стовпцем `text`.
 
 ### 4.2 REST API
 
@@ -64,27 +75,37 @@ streamlit run src/topic_relevance/ui/app.py
 uvicorn topic_relevance.api.app:app --port 8000
 ```
 
-Документація з можливістю випробувати запити — http://localhost:8000/docs. Основний запит —
-POST /search з тілом {"query": "oscar nominations", "top_k": 5}.
+Документація з можливістю випробувати запити — http://localhost:8000/docs.
 
-### 4.3 Docker (з векторною базою Qdrant)
+| Запит | Що повертає |
+|---|---|
+| `POST /search` з тілом `{"query": "oscar nominations", "top_k": 5}` | документи зі схожістю, достовірністю й термами |
+| `GET /collection` | назву колекції, кількість документів, тематики |
+| `GET /documents/{doc_id}` | повний текст документа |
+| `GET /health` | стан сервісу |
 
-```bash
-docker compose up -d qdrant                                        # сервер Qdrant
-$env:QDRANT_URL = "http://localhost:6333"; python scripts/build_index.py   # публікація векторів (PowerShell)
-docker compose up --build                                          # вебінтерфейс, API і Qdrant
+### 4.3 Docker з векторною базою Qdrant
+
+```powershell
+docker compose up -d qdrant                    # 1. сервер Qdrant
+$env:QDRANT_URL = "http://localhost:6333"      # 2. адреса сервера (PowerShell)
+python scripts/build_index.py                  # 3. індекси й публікація векторів у Qdrant
+docker compose up --build                      # 4. вебінтерфейс, API і Qdrant
 ```
 
-Адреси: вебінтерфейс — http://localhost:8501, API — http://localhost:8000/docs, панель Qdrant —
-http://localhost:6333/dashboard. Зупинка — docker compose down. Без змінної QDRANT_URL програма шукає
-через власний інвертований індекс.
+| Сервіс | Адреса |
+|---|---|
+| Вебінтерфейс | http://localhost:8501 |
+| REST API | http://localhost:8000/docs |
+| Панель Qdrant | http://localhost:6333/dashboard |
 
-## 5. Експерименти і звіт
+Зупинка — `docker compose down`. Без змінної `QDRANT_URL` програма шукає через власний інвертований індекс.
+
+## 5. Експерименти
 
 ```bash
-python scripts/eda.py                  # опис наборів даних → results/eda/
-python scripts/run_experiments.py      # експерименти E1–E5 → results/tables/, results/results.json
-python docs/figures/make_figures.py    # графіки → docs/figures/
+python scripts/eda.py               # опис наборів даних → results/eda/
+python scripts/run_experiments.py   # експерименти E1–E5 → results/
 ```
 
 | Експеримент | Що перевіряє |
