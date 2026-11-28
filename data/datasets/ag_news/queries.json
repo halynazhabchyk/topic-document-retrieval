@@ -1,0 +1,29 @@
+{
+ "description": "Тестові тематичні запити для AG News. Документ релевантний, якщо його тематика входить у topics. split: train — для калібрування Платта; test — для підсумкової оцінки. kind: short (1 слово), medium (2-4 слова), long (5+ слів), ambiguous (слово, що трапляється в кількох тематиках). Складено без перегляду результатів пошуку; без цифр; з урахуванням епохи корпусу (новини 2004-2005).",
+ "queries": [
+  {"id": "W1", "kind": "short",     "split": "train", "topics": ["World"], "text": "iraq"},
+  {"id": "W2", "kind": "medium",    "split": "train", "topics": ["World"], "text": "peace talks and ceasefire"},
+  {"id": "W3", "kind": "medium",    "split": "test",  "topics": ["World"], "text": "united nations security council"},
+  {"id": "W4", "kind": "long",      "split": "train", "topics": ["World"], "text": "elections and violence in iraq and afghanistan after the war"},
+  {"id": "W5", "kind": "long",      "split": "test",  "topics": ["World"], "text": "president meets foreign leaders to discuss the nuclear program"},
+  {"id": "W6", "kind": "ambiguous", "split": "test",  "topics": ["World"], "text": "attack"},
+  {"id": "S1", "kind": "short",     "split": "test",  "topics": ["Sports"], "text": "olympics"},
+  {"id": "S2", "kind": "medium",    "split": "train", "topics": ["Sports"], "text": "champions league final"},
+  {"id": "S3", "kind": "medium",    "split": "test",  "topics": ["Sports"], "text": "nba playoffs"},
+  {"id": "S4", "kind": "long",      "split": "train", "topics": ["Sports"], "text": "quarterback threw a touchdown pass in the football game"},
+  {"id": "S5", "kind": "long",      "split": "test",  "topics": ["Sports"], "text": "tennis player wins the grand slam title at the open"},
+  {"id": "S6", "kind": "ambiguous", "split": "train", "topics": ["Sports"], "text": "record"},
+  {"id": "B1", "kind": "short",     "split": "train", "topics": ["Business"], "text": "stocks"},
+  {"id": "B2", "kind": "medium",    "split": "train", "topics": ["Business"], "text": "oil prices"},
+  {"id": "B3", "kind": "medium",    "split": "test",  "topics": ["Business"], "text": "quarterly earnings report"},
+  {"id": "B4", "kind": "long",      "split": "train", "topics": ["Business"], "text": "federal reserve raises interest rates amid inflation concerns"},
+  {"id": "B5", "kind": "long",      "split": "test",  "topics": ["Business"], "text": "company agrees to a merger and acquisition deal with its rival"},
+  {"id": "B6", "kind": "ambiguous", "split": "test",  "topics": ["Business"], "text": "shares"},
+  {"id": "T1", "kind": "short",     "split": "test",  "topics": ["Sci/Tech"], "text": "software"},
+  {"id": "T2", "kind": "medium",    "split": "train", "topics": ["Sci/Tech"], "text": "space probe mission"},
+  {"id": "T3", "kind": "medium",    "split": "test",  "topics": ["Sci/Tech"], "text": "internet search engine"},
+  {"id": "T4", "kind": "long",      "split": "train", "topics": ["Sci/Tech"], "text": "microsoft releases a security patch for a windows vulnerability"},
+  {"id": "T5", "kind": "long",      "split": "test",  "topics": ["Sci/Tech"], "text": "scientists discover a new species and study climate change"},
+  {"id": "T6", "kind": "ambiguous", "split": "train", "topics": ["Sci/Tech"], "text": "apple"}
+ ]
+}

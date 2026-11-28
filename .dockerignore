@@ -1,0 +1,14 @@
+# В образ потрапляють лише pyproject.toml, README.md і src/ (див. Dockerfile).
+.venv/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+data/
+results/
+docs/
+tests/
+scripts/

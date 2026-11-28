@@ -1,0 +1,66 @@
+# Конфігурація за замовчуванням. Усі значення перевіряються під час завантаження
+# (src/topic_relevance/config.py); невідомий ключ або значення поза межами — помилка при старті.
+
+[project]
+random_seed = 42
+
+[paths]
+datasets = "data/datasets"     # <datasets>/<набір>/documents.jsonl, manifest.json, queries.json
+raw = "data/raw"               # оригінальні архіви (не редагуються)
+indexes = "data/indexes"       # збережені індекси: <indexes>/<набір>/
+results = "results"            # результати експериментів і калібрування
+
+[dataset]
+active = "bbc"                 # набір для UI: bbc | 20news | ag_news
+
+[datasets.bbc]
+title = "BBC News"
+
+[datasets.20news]
+title = "20 Newsgroups"
+
+[datasets.ag_news]
+title = "AG News"
+
+[preparation]
+min_document_words = 5         # коротші документи (після очищення) відкидаються
+max_file_bytes = 1048576       # 1 МБ на один документ-файл (BBC, 20 Newsgroups)
+max_source_bytes = 104857600   # 100 МБ на один файл-архів (CSV AG News)
+max_documents = 200000         # захист від вичерпання ресурсів
+encodings = ["utf-8", "latin-1"]   # порядок спроб декодування вихідних файлів
+
+[preparation.ag_news]
+documents_per_topic = 25000    # стратифікована вибірка: 4 × 25 000 = 100 000
+
+[preprocessing]
+lowercase = true
+remove_stopwords = true
+stemming = true
+min_token_length = 2
+
+[retrieval]
+top_k = 10
+max_top_k = 50
+max_query_chars = 500
+explain_terms = 5
+
+[confidence]
+high_threshold = 0.75
+medium_threshold = 0.40
+
+[evaluation]
+precision_k = 10
+platt_c = 1000000.0            # обернена сила регуляризації (практично без регуляризації)
+timing_repeats = 5
+
+[upload]                       # колекція, завантажена користувачем в інтерфейсі
+max_files = 2000               # більше — краще готувати набір через scripts/ (індекс на диску)
+min_documents = 2              # для одного документа IDF = 0 для всіх термів
+max_total_bytes = 209715200    # 200 МБ: сумарний розмір файлів, у т. ч. архіву після розпакування
+csv_text_column = "text"       # таблиця .csv: стовпець з текстом документа (обов'язковий)
+csv_title_column = "title"     # таблиця .csv: стовпець із заголовком (необов'язковий)
+
+[qdrant]                       # ваги TF-IDF рахує власний код; Qdrant зберігає нормовані вектори
+url = ""                       # порожньо — пошук через власний індекс; у Docker адресу задає
+                               # змінна середовища QDRANT_URL (http://qdrant:6333)
+batch_size = 512               # документів за одне завантаження
